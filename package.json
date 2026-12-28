@@ -1,0 +1,13 @@
+{
+  "name": "bitcoin-lan-classroom",
+  "version": "1.0.0",
+  "description": "《智能物流信息技术》— ₿ 比特币区块链沉浸式互动式教学（局域网离线课堂版，零外部依赖）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

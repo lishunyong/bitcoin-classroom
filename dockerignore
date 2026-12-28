@@ -1,0 +1,10 @@
+data/
+*.zip
+*.log
+.git
+.gitignore
+node_modules/
+README_*.md
+start_windows.bat
+start_mac_linux.sh
+docker-compose.yml
