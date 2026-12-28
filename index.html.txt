@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>《智能物流信息技术》— ₿ 比特币区块链沉浸式互动式教学</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="student-body">
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toastContainer"></div>
+
+  <!-- Purple Gradient Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <h1>《智能物流信息技术》</h1>
+        <div class="masthead-sub">₿ 比特币区块链沉浸式互动式教学</div>
+        <span class="disclaimer-pill">🛡 纯教学底层原理模拟沙盘（无真实货币价值）</span>
+      </div>
+      <div class="masthead-actions">
+        <span id="connBadge" class="conn-badge">
+          <span class="conn-dot"></span>
+          <span id="connText">正在连接局域网节点…</span>
+        </span>
+        <a href="/instructor" class="btn-header-link" title="教师大屏与课堂控制">🖥 教师大屏</a>
+        <button id="btnLogoutHeader" class="btn-header-link hidden" type="button">退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Live Metrics Strip -->
+    <section class="stats-row" aria-label="实时链上概览">
+      <div class="stat-card">
+        <div class="stat-label">最新区块高度</div>
+        <div class="stat-value" id="statHeight">#0</div>
+        <div class="stat-sub">全网同步一致</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">内存池待确认</div>
+        <div class="stat-value" id="statMempool">0</div>
+        <div class="stat-sub">AI 节点活跃中</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">挖矿难度</div>
+        <div class="stat-value" id="statDifficulty">17 bits</div>
+        <div class="stat-sub" id="statTargetPreview">0000[0-7]…</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">在线节点数</div>
+        <div class="stat-value" id="statNodes">3</div>
+        <div class="stat-sub">含 3 个 AI 伴随节点</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: WALLET ==================== -->
+    <section id="tab-wallet" class="tab-panel active">
+      <!-- Login Card (shown when not logged in) -->
+      <div id="loginCard" class="card">
+        <h2 class="card-title">🎓 学生登录 · 创建专属离线密钥钱包</h2>
+        <p class="card-subtitle">首次登录将由本地浏览器安全生成真实 secp256k1 密钥对，并自动领取 <strong>10.00</strong> 教学币（刷新页面自动保留钱包）。</p>
+        <form id="loginForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="inputNickname">学生昵称（必填）</label>
+              <input id="inputNickname" type="text" placeholder="例如：张三" maxlength="16" required>
+            </div>
+            <div class="form-group">
+              <label for="inputIdSuffix">学号后 4 位（推荐）</label>
+              <input id="inputIdSuffix" type="text" placeholder="例如：0318" maxlength="8">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">🚀 生成钱包并进入同一条区块链</button>
+        </form>
+      </div>
+
+      <!-- Logged-in Wallet View -->
+      <div id="walletView" class="hidden">
+        <div class="card wallet-hero">
+          <div class="card-title">
+            <span>👛 我的教学钱包：<strong id="walletUserLabel">-</strong></span>
+            <button type="button" id="btnLogoutCard" class="btn btn-ghost btn-sm">切换/退出学生</button>
+          </div>
+          <div class="wallet-balance"><span id="walletBalance" style="font-size:32px;font-weight:900;color:var(--primary-dark);margin-left:0;">0.00</span><span>教学币</span></div>
+          <div class="helper-note" id="walletBalanceNote">含已确认与待确认金额统计</div>
+          <div class="addr-box">
+            <code id="walletAddress">-</code>
+            <button type="button" id="btnCopyAddr" class="btn btn-secondary btn-sm">复制地址</button>
+          </div>
+        </div>
+
+        <!-- Zero-dependency Crypto Pipeline + k=1 genesis vector -->
+        <div class="card">
+          <div class="card-title">
+            <span>🔐 零依赖客户端密码学派生管线</span>
+            <div class="btn-group">
+              <button type="button" id="btnTogglePipeline" class="btn btn-secondary btn-sm">展开/收起详情</button>
+              <button type="button" id="btnDemoK1" class="btn btn-amber btn-sm">查看 k=1 创世测试向量</button>
+            </div>
+          </div>
+          <p class="card-subtitle">纯前端 JS 实现：CSPRNG → secp256k1 压缩公钥 → SHA-256 → RIPEMD-160 → Base58Check 地址。</p>
+          <div id="cryptoPipelineBox" class="crypto-pipeline hidden"></div>
+          <div id="k1DemoBox" class="crypto-pipeline hidden" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Transfer Form & Exact UTXO Preview -->
+        <div class="card">
+          <h2 class="card-title">💸 发起签名转账（实时 UTXO 找零预览）</h2>
+          <form id="transferForm">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="txRecipient">收款方（AI 节点 / 同学地址）</label>
+                <select id="txRecipient"></select>
+              </div>
+              <div class="form-group">
+                <label for="txAmount">转账金额（教学币）</label>
+                <input id="txAmount" type="number" step="0.1" min="0.1" value="1.50" required>
+              </div>
+              <div class="form-group">
+                <label for="txFee">矿工手续费（教学币）</label>
+                <input id="txFee" type="number" step="0.05" min="0" value="0.10" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="txMemo">物流业务备注（选填）</label>
+              <input id="txMemo" type="text" placeholder="例如：渝欧班列运费结算" maxlength="40">
+            </div>
+            <div id="txPreviewBox" class="preview-box hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;">🧾 本笔交易 UTXO 精确预览</strong>
+                <span id="txPreviewStatus" class="badge badge-purple">等待计算</span>
+              </div>
+              <div class="preview-grid">
+                <div class="preview-item"><div class="pl">输入总额</div><div class="pv" id="prevInput">0.00</div></div>
+                <div class="preview-item"><div class="pl">转账输出</div><div class="pv" id="prevOutput">0.00</div></div>
+                <div class="preview-item"><div class="pl">找零返回</div><div class="pv" id="prevChange">0.00</div></div>
+                <div class="preview-item"><div class="pl">矿工费</div><div class="pv" id="prevFee">0.00</div></div>
+              </div>
+              <div id="prevDetail" class="helper-note" style="margin-top:6px;"></div>
+            </div>
+            <div class="btn-group" style="margin-top:12px;">
+              <button type="button" id="btnPreviewTx" class="btn btn-secondary">🔍 预览 UTXO 与找零</button>
+              <button type="submit" id="btnSendTx" class="btn btn-primary">✍️ 私钥签名并广播交易</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3 Decoupled Attack Labs -->
+        <div class="card">
+          <h2 class="card-title">🧪 攻击攻防实验室（3 大独立实验，任意顺序可测）</h2>
+          <p class="card-subtitle">亲手向全网发起恶意攻击，观察全节点与 3 个 AI 伴随节点如何依靠密码学与共识规则自动拦截。</p>
+          <div class="attack-grid">
+            <div class="attack-card">
+              <div>
+                <h4>1. 尝试双花</h4>
+                <p>构造两笔引用同一 UTXO 的冲突交易先后广播，观察内存池锁定拦截。</p>
+              </div>
+              <button type="button" id="btnAttackDoubleSpend" class="btn btn-danger btn-sm btn-block">⚔️ 尝试双花</button>
+            </div>
+            <div class="attack-card">
+              <div>
+                <h4>2. 尝试篡改金额</h4>
+                <p>基于独立已签名草稿将输出金额偷偷 +5.00 币，即使内存池有待确认交易也能直接验签失败。</p>
+              </div>
+              <button type="button" id="btnAttackTamper" class="btn btn-danger btn-sm btn-block">🛠 尝试篡改金额 (+5.00)</button>
+            </div>
+            <div class="attack-card">
+              <div>
+                <h4>3. 伪造超发 100 币</h4>
+                <p>尝试构造并广播 Coinbase 奖励高达 100.00 币的恶意区块，触发全网共识拒收。</p>
+              </div>
+              <button type="button" id="btnAttackOverissue" class="btn btn-danger btn-sm btn-block">💰 伪造超发 100 币</button>
+            </div>
+          </div>
+          <div id="attackResultBox" class="result-box hidden"></div>
+        </div>
+
+        <!-- UTXO List & Tx History -->
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">🪙 我的 UTXO 清单（零钱袋）<span id="utxoCountBadge" class="badge badge-purple">0 个</span></h2>
+            <div id="myUtxoList" class="utxo-list"><div class="empty-state">暂无 UTXO</div></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">📜 我的交易记录（含确认数）<span id="myTxCountBadge" class="badge badge-gray">0 笔</span></h2>
+            <div id="myTxList" class="tx-list"><div class="empty-state">暂无相关交易</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MINING ==================== -->
+    <section id="tab-mining" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>⛏ 工作量证明（PoW）实时挖矿</span>
+          <span class="badge badge-amber" id="mineEpochBadge">第 1 减半周期</span>
+        </div>
+        <p class="card-subtitle">打包内存池待确认交易，反复修改 Nonce 计算 SHA-256，直到前导零位数达到全网目标难度。</p>
+
+        <div class="mining-meter">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;">
+            <span>目标难度：<strong id="mineDiffBits">17 bits</strong> (<span id="mineTargetText">0000[0-7]…</span>)</span>
+            <span>预计收益：<strong id="mineExpectedReward" style="color:#fcd34d;">50.00 + 0.00 币</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;margin-top:6px;">
+            <span>实时算力：<strong id="mineHashrate" style="color:#34d399;">0 H/s</strong></span>
+            <span>已尝试次数：<strong id="mineAttempts">0</strong></span>
+            <span>待打包交易：<strong id="minePendingCount">0</strong> 笔</span>
+          </div>
+          <div class="mining-hash" id="mineLiveHash">点击下方“开始挖矿”启动本地 PoW 哈希计算…</div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="btnStartMine" class="btn btn-primary">⛏ 开始挖矿（打包最新区块）</button>
+          <button type="button" id="btnStopMine" class="btn btn-ghost hidden">⏹ 停止挖矿</button>
+          <button type="button" id="btnMineOverissue" class="btn btn-danger-outline">🚫 测试：尝试伪造 100 币 Coinbase</button>
+        </div>
+        <div id="mineResultBox" class="result-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📥 当前内存池待确认交易（候选打包）</h2>
+        <div id="mineMempoolList" class="tx-list"><div class="empty-state">内存池为空，AI 伴随节点即将广播新交易…</div></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BLOCKS, MERKLE & ECONOMICS ==================== -->
+    <section id="tab-blocks" class="tab-panel">
+      <!-- Interactive Merkle Tree & SPV Proof -->
+      <div class="card">
+        <div class="card-title">
+          <span>🌳 交互式 Merkle 树与 SPV 轻节点路径验证</span>
+          <span id="merkleBlockBadge" class="badge badge-purple">区块 #0</span>
+        </div>
+        <p class="card-subtitle">点击任意底部<strong>交易叶子节点</strong>，高亮展示从叶子到 Merkle Root 的完整兄弟哈希证明路径（SPV Proof）及逐步计算公式。</p>
+        <div id="merkleScroll" class="merkle-scroll">
+          <div class="empty-state">选择下方任意区块即可展开 Merkle 树</div>
+        </div>
+        <div id="spvProofBox" class="hidden" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:var(--success);">✅ SPV 轻节点路径验证步骤</strong>
+            <span id="spvSummaryBadge" class="badge badge-green">已验证</span>
+          </div>
+          <div id="spvSteps" class="spv-steps"></div>
+        </div>
+      </div>
+
+      <!-- Block List & Full Node Verify -->
+      <div class="card">
+        <h2 class="card-title">⛓ 区块链浏览器（点击区块查看 Merkle 树与 4 项全节点验证）</h2>
+        <div id="blockVerifyBox" class="result-box hidden" style="margin-bottom:12px;"></div>
+        <div id="blockList" class="block-list"></div>
+      </div>
+
+      <!-- Economics Panel -->
+      <div class="card">
+        <div class="card-title">
+          <span>📊 货币发行与限额机制（课堂加速版 vs 真实比特币）</span>
+          <span id="econSupplyBadge" class="badge badge-purple">已发行 0.00%</span>
+        </div>
+        <p class="card-subtitle" id="econContrastNote">课堂版每 10 个区块减半一次（加速演示），真实比特币每 210,000 个区块减半、总量恒定 21,000,000 BTC。</p>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+          <span>当前已挖矿发行：<span id="econIssued">0.00</span> 币</span>
+          <span>理论总量上限：<span id="econTotal">1000.00</span> 币</span>
+        </div>
+        <div class="progress-bar"><div id="econProgressFill" class="progress-fill" style="width:0%;"></div></div>
+        <div class="helper-note" id="econNextInfo">下一块奖励：50.00 币 · 距下次减半还有 10 个区块 · 动态难度每 5 个矿工块自动评估</div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>周期</th>
+                <th>区块高度区间</th>
+                <th>单块法定奖励</th>
+                <th>本周期发行量</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="halvingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: P2P NETWORK ==================== -->
+    <section id="tab-network" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🌐 轻量实时 SVG Gossip 泛洪拓扑</span>
+          <span id="aiNodesStatusBadge" class="badge badge-green">3 个 AI 节点运行中</span>
+        </div>
+        <p class="card-subtitle">每当有交易或区块广播时，网络会通过 <code>inv → getdata</code> 波纹动画演示去中心化泛洪传播。</p>
+        <div class="topology-wrap">
+          <svg id="studentTopologySvg" viewBox="0 0 640 280" width="100%" height="260" role="img" aria-label="P2P Gossip 网络拓扑图"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛡 内存池全节点独立验证</span>
+          <button type="button" id="btnVerifyMempool" class="btn btn-primary btn-sm">以我的节点身份验证</button>
+        </div>
+        <p class="card-subtitle">亲自核验内存池内每笔交易的 ① ECDSA 签名有效性 ② UTXO 未被双花花费 ③ 输入总额 ≥ 输出总额。</p>
+        <div id="mempoolVerifyResult" class="result-box hidden"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">🖥 在线节点列表<span id="nodeListCount" class="badge badge-blue">0 个</span></h2>
+          <div id="nodeList" class="node-list"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">📡 全网最新广播流水</h2>
+          <div id="networkEvents" class="event-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: AI TUTOR ==================== -->
+    <section id="tab-tutor" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">🤖 AI 原理诊断助教（结合当前链上状态）</h2>
+        <p class="card-subtitle">点击快捷问题或直接输入疑问，助教会自动结合你的实验结果与当前区块高度给出通俗解释。</p>
+        <div class="chip-row" id="tutorChips">
+          <button type="button" class="chip" data-q="什么是 UTXO 和找零机制？">什么是 UTXO 和找零？</button>
+          <button type="button" class="chip" data-q="双花攻击为什么会被全节点拦截？">双花攻击怎么被拦？</button>
+          <button type="button" class="chip" data-q="篡改金额为什么会导致签名验证失败？">篡改金额与 ECDSA</button>
+          <button type="button" class="chip" data-q="为什么伪造超发 100 币会被全网拒收？">为什么不能超发 100 币？</button>
+          <button type="button" class="chip" data-q="Merkle 树和 SPV 轻节点怎么验证交易？">Merkle 与 SPV 证明</button>
+          <button type="button" class="chip" data-q="比特币底层原理在智能物流供应链中有什么应用？">物流供应链应用</button>
+        </div>
+        <div id="tutorMessages" class="chat-messages">
+          <div class="chat-bubble bot">你好！我是《智能物流信息技术》课堂 AI 原理诊断助教。你可以点击上方快捷问题，或者在「钱包 / 挖矿 / 区块」里做实验时我也会同步为你剖析原理。</div>
+        </div>
+        <form id="tutorForm" style="display:flex;gap:8px;">
+          <input id="tutorInput" type="text" placeholder="输入你想了解的区块链底层原理问题…" style="flex:1;" required>
+          <button type="submit" class="btn btn-primary">提问</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📚 四大支柱 · 概念卡</h2>
+        <details class="pillar-card" open>
+          <summary><span>① 去中心化 P2P 网络与 Gossip 传播</span><span>▾</span></summary>
+          <p>没有中心服务器调度，每个全节点平等保存完整账本。交易和区块通过 <code>inv → getdata</code> 清单通知与按需拉取在节点间泛洪扩散，3 个 AI 伴随节点与全班同学构成同一个活态局域网比特币网络。</p>
+        </details>
+        <details class="pillar-card">
+          <summary><span>② 非对称密码学与数字签名（身份与防篡改）</span><span>▾</span></summary>
+          <p>私钥（256 位随机数）→ secp256k1 椭圆曲线压缩公钥 → SHA-256 → RIPEMD-160 → Base58Check 地址。任何字段（哪怕金额 +5.00）被改动，ECDSA 验签必然失败，确保“未经私钥授权不可转移资产”。</p>
+        </details>
+        <details class="pillar-card">
+          <summary><span>③ UTXO、Merkle 树与工作量证明（防双花与不可逆）</span><span>▾</span></summary>
+          <p>比特币用 UTXO（未花费交易输出）代替账户余额，杜绝重复花费；Merkle 树提供对数级 SPV 轻节点包含性证明；PoW 工作量证明迫使攻击者付出真实算力代价，配合最长链原则保障历史账本不可篡改。</p>
+        </details>
+        <details class="pillar-card">
+          <summary><span>④ 货币发行限额、减半与动态难度（经济学纪律）</span><span>▾</span></summary>
+          <p>通过每周期减半收敛供应总量（真实比特币 210,000 块减半、总量 2100 万枚 BTC），并结合动态难度调整维持稳定出块节奏。全节点共同拒绝任何超发 Coinbase 奖励，用代码强制执行货币纪律。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    重庆交通大学 · 经济与管理学院 | 《智能物流信息技术》配套实验平台 | 局域网课堂版
+  </footer>
+
+  <!-- Bottom Tab Navigation -->
+  <nav id="tabBar" aria-label="主导航">
+    <button type="button" class="tab-btn active" data-tab="wallet"><span class="tab-ico">👛</span><span>钱包</span></button>
+    <button type="button" class="tab-btn" data-tab="mining"><span class="tab-ico">⛏</span><span>挖矿</span></button>
+    <button type="button" class="tab-btn" data-tab="blocks"><span class="tab-ico">⛓</span><span>区块</span></button>
+    <button type="button" class="tab-btn" data-tab="network"><span class="tab-ico">🌐</span><span>网络</span></button>
+    <button type="button" class="tab-btn" data-tab="tutor"><span class="tab-ico">🤖</span><span>助教</span></button>
+  </nav>
+
+  <!-- In-page Logout Confirmation Modal (replaces native confirm()) -->
+  <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <div class="modal-dialog">
+      <h3 id="logoutModalTitle">确认退出当前学生钱包？</h3>
+      <p>退出后将清除本机保存的当前学生登录信息（不会影响已上链的区块记录）。下次登录会生成一个全新钱包并重新领取 10.00 教学币。</p>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelLogout" class="btn btn-ghost">取消</button>
+        <button type="button" id="btnConfirmLogout" class="btn btn-danger">确认退出</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/crypto.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

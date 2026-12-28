@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教师大屏 — 《智能物流信息技术》₿ 比特币区块链局域网课堂版</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="toastContainer"></div>
+
+  <!-- Purple Gradient Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <h1>《智能物流信息技术》</h1>
+        <div class="masthead-sub">₿ 比特币区块链沉浸式互动式教学 · 教师大屏</div>
+        <span class="disclaimer-pill">🖥 /instructor 课堂实时监控与证据导出 · 纯教学模拟沙盘（无真实货币价值）</span>
+      </div>
+      <div class="masthead-actions">
+        <span id="instConnBadge" class="conn-badge">
+          <span class="conn-dot"></span>
+          <span id="instConnText">实时连接中…</span>
+        </span>
+        <a href="/" class="btn-header-link">👛 返回学生端</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <!-- PIN Gate -->
+    <section id="pinGate" class="card pin-gate">
+      <h2 class="card-title" style="justify-content:center;">🔐 教师控制台 PIN 验证</h2>
+      <p class="card-subtitle">请输入教师 PIN 码解锁大屏控制与课堂数据导出（默认 <code>2026</code>，可通过环境变量 <code>TEACHER_PIN</code> 修改）。</p>
+      <form id="pinForm">
+        <div class="form-group">
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="请输入 PIN 码（默认 2026）" style="text-align:center;font-size:18px;letter-spacing:4px;" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">解锁教师大屏</button>
+      </form>
+      <div id="pinError" class="result-box err hidden"></div>
+    </section>
+
+    <!-- Dashboard Content (shown after PIN verified) -->
+    <div id="dashboardView" class="hidden">
+      <!-- Live Metrics -->
+      <section class="stats-row">
+        <div class="stat-card"><div class="stat-label">区块高度</div><div class="stat-value" id="dHeight">#0</div><div class="stat-sub" id="dMinedCount">矿工块 0</div></div>
+        <div class="stat-card"><div class="stat-label">链上交易数</div><div class="stat-value" id="dTxs">0</div><div class="stat-sub" id="dMempool">内存池 0 待确认</div></div>
+        <div class="stat-card"><div class="stat-label">参与学生数</div><div class="stat-value" id="dStudents">0</div><div class="stat-sub" id="dSseClients">实时连接 0</div></div>
+        <div class="stat-card"><div class="stat-label">挖矿难度</div><div class="stat-value" id="dDiff">17 bits</div><div class="stat-sub" id="dReward">下一块 50.00 币</div></div>
+        <div class="stat-card"><div class="stat-label">成功拦截攻击</div><div class="stat-value" id="dAttacks" style="color:var(--danger);">0</div><div class="stat-sub" id="dVerifies">学生亲自验证 0 次</div></div>
+      </section>
+
+      <div class="grid-2" style="grid-template-columns: 1.55fr 1fr;">
+        <!-- Large SVG Gossip Topology -->
+        <div class="card">
+          <div class="card-title">
+            <span>🌐 局域网 P2P 节点实时 Gossip 泛洪拓扑</span>
+            <span id="dAiBadge" class="badge badge-green">AI 节点运行中</span>
+          </div>
+          <div class="topology-wrap">
+            <svg id="instTopologySvg" viewBox="0 0 760 320" width="100%" height="300" role="img" aria-label="课堂 P2P 拓扑图"></svg>
+          </div>
+        </div>
+
+        <!-- Zero-CDN LAN QR Code Card -->
+        <div class="card qr-card">
+          <h2 class="card-title" style="justify-content:center;width:100%;">📱 学生扫码即刻加入同一条链</h2>
+          <div id="qrFrame" class="qr-frame"></div>
+          <div id="qrUrlText" class="qr-url">检测局域网 IP 中…</div>
+          <div class="form-group" style="width:100%;margin-bottom:4px;">
+            <select id="lanIfaceSelect"></select>
+          </div>
+          <div class="btn-group" style="justify-content:center;">
+            <button type="button" id="btnCopyJoinUrl" class="btn btn-secondary btn-sm">📋 复制学生链接</button>
+            <a id="linkOpenStudent" href="/" target="_blank" class="btn btn-primary btn-sm">↗ 打开学生端预览</a>
+          </div>
+          <div class="helper-note">提示：请确保教师电脑与学生手机连接同一 Wi-Fi（或开启电脑移动热点）且放行 TCP 3000 端口。</div>
+        </div>
+      </div>
+
+      <!-- Teacher Controls + Evidence Export -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎛 课堂实时调控与证据导出（交大教〔2026〕68 号支撑材料）</span>
+          <div class="btn-group">
+            <button type="button" id="btnExportCsv" class="btn btn-success btn-sm">⬇ 导出 CSV（Excel 兼容）</button>
+            <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm">⬇ 导出 JSON 全量证据</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="ctrlDiff">调整全网挖矿难度 (12–24 bits)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="ctrlDiff" type="number" min="12" max="24" value="17">
+              <button type="button" id="btnApplyDiff" class="btn btn-primary btn-sm">应用</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ctrlHalving">减半周期（每 N 块减半）</label>
+            <div style="display:flex;gap:6px;">
+              <input id="ctrlHalving" type="number" min="2" max="100" value="10">
+              <button type="button" id="btnApplyHalving" class="btn btn-primary btn-sm">应用</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ctrlAirdropCoins">向全班学生集体空投教学币</label>
+            <div style="display:flex;gap:6px;">
+              <input id="ctrlAirdropCoins" type="number" min="1" max="50" value="5">
+              <button type="button" id="btnAirdropAll" class="btn btn-amber btn-sm">空投</button>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:6px;">
+          <button type="button" id="btnToggleAiNodes" class="btn btn-secondary btn-sm">⏸ 暂停 AI 伴随节点</button>
+          <button type="button" id="btnInjectDouble" class="btn btn-danger-outline btn-sm">⚔️ 大屏演示：注入双花</button>
+          <button type="button" id="btnInjectTamper" class="btn btn-danger-outline btn-sm">🛠 大屏演示：注入篡改金额</button>
+          <button type="button" id="btnInjectCoinbase" class="btn btn-danger-outline btn-sm">💰 大屏演示：注入超发 100 币</button>
+          <button type="button" id="btnResetChain" class="btn btn-danger btn-sm">🔄 重置整条区块链</button>
+        </div>
+      </div>
+
+      <!-- Charts (Pure Zero-Dependency SVG) -->
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">📉 减半发行曲线（课堂加速版）</h2>
+          <div id="issuanceChartWrap" class="topology-wrap" style="padding:10px;"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">📈 难度动态调整趋势（bits）</h2>
+          <div id="difficultyChartWrap" class="topology-wrap" style="padding:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Leaderboard & Attack Logs -->
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">🏆 挖矿排行榜</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>排名</th><th>矿工</th><th>出块数</th><th>区块奖励</th><th>手续费</th></tr></thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">🛡 攻击拦截日志（实时）</h2>
+          <div id="attackLogList" class="event-list"></div>
+        </div>
+      </div>
+
+      <!-- Student Participation Table -->
+      <div class="card">
+        <h2 class="card-title">👥 学生节点参与度统计</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>学生</th><th>地址</th><th>挖出区块</th><th>有效交易</th><th>亲自验证</th><th>攻击实验</th><th>状态</th></tr></thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    重庆交通大学 · 经济与管理学院 | 《智能物流信息技术》配套实验平台 | 局域网课堂版
+  </footer>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <h3>确认重置课堂区块链？</h3>
+      <p>这将清空当前所有已挖区块、内存池、学生余额与攻击拦截日志，并恢复到创世区块 #0。建议先导出 CSV/JSON 证据。</p>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelReset" class="btn btn-ghost">取消</button>
+        <button type="button" id="btnConfirmReset" class="btn btn-danger">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/qrcode.js"></script>
+  <script src="/js/instructor.js"></script>
+</body>
+</html>
